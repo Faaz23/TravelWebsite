@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {FormEvent} from "react";
+import Link from "next/link";
 import {catalog,makeItinerary,todayISO} from "../lib/planner.mjs";
 import type {Trip, Quote, Destination} from "../lib/planner.mjs";
 
@@ -55,12 +56,12 @@ export default function Home() {
   return <>
     <header className="site-header"><div className="nav-wrap">
       <a href="#" className="brand"><img src={asset("logo.png")} alt="" width="45" height="45"/><span>Travelite</span></a>
-      <nav aria-label="Main navigation"><a href="#discover">Explore</a><a href="#plan">Itinerary</a><a href="#trips">My trips <span className="count">{saved.length}</span></a></nav>
-      <a className="nav-cta" href="#plan">Plan a trip</a>
+      <nav aria-label="Main navigation"><a href="#discover">Explore</a><a href="#plan">Itinerary</a><Link href="/booking">Flights &amp; hotels</Link><Link href="/bookings">Bookings</Link><a href="#trips">My trips <span className="count">{saved.length}</span></a></nav>
+      <Link className="nav-cta" href="/booking">Book travel</Link>
     </div></header>
     <main>
       <section className="hero" id="plan"><div className="hero-inner">
-        <div className="hero-copy"><p className="eyebrow">Explore • Discover • Plan</p><h1>A journey<br/>to remember.</h1><p>Find your next destination and build a trip around your time, interests and budget.</p></div>
+        <div className="hero-copy"><p className="eyebrow">Explore • Discover • Plan</p><h1>A journey<br/>to remember.</h1><p>Find your next destination and build a trip around your time, interests and budget.</p><div className="hero-book-links"><Link href="/booking">✈ Search flights</Link><Link href="/booking?type=hotel">▤ Find hotels</Link></div></div>
         <form className="planner" onSubmit={submit}>
           <div className="flex items-center justify-between gap-2"><h2>Plan your journey</h2><span className="demo-tag">Demo</span></div>
           <label>From<input required maxLength={80} minLength={2} placeholder="Departure city" value={trip.origin} onChange={e=>change("origin",e.target.value)}/></label>
@@ -73,7 +74,7 @@ export default function Home() {
         </form>
       </div></section>
       {quote&&<section id="estimate" className="section estimate"><div className="section-heading"><div><p className="eyebrow">Your itinerary</p><h2>{quote.destination.name}, {quote.destination.country}</h2><p>{quote.trip.origin} → {quote.destination.name} · {quote.trip.departure} · {quote.trip.days} days · {quote.trip.travelers} traveler(s)</p></div><div className="total"><p>Estimated total</p><strong>{currency.format(quote.total)}</strong></div></div>
-        <div className="estimate-grid"><div className="panel"><h3>Suggested itinerary</h3><ol className="timeline">{makeItinerary(quote.destination,quote.trip.days).map(day=><li key={day.day}><span>Day {day.day}</span>{day.activity}</li>)}</ol></div><div className="panel"><h3>Budget breakdown</h3><dl className="budget"><div><dt>Transport allowance</dt><dd>{currency.format(quote.transport)}</dd></div><div><dt>Stay & daily costs</dt><dd>{currency.format(quote.stay)}</dd></div><div><dt>Total estimate</dt><dd>{currency.format(quote.total)}</dd></div></dl><p className="small">Fixed sample rates per person, not a quoted airfare or hotel price. No payment details collected.</p><button className="primary w-full mt-4" onClick={()=>save("planned")}>Save itinerary</button><button className="secondary w-full mt-2" onClick={()=>save("demo-booked")}>Simulate booking</button><p aria-live="polite" className="notice">{notice}</p></div></div>
+        <div className="estimate-grid"><div className="panel"><h3>Suggested itinerary</h3><ol className="timeline">{makeItinerary(quote.destination,quote.trip.days).map(day=><li key={day.day}><span>Day {day.day}</span>{day.activity}</li>)}</ol></div><div className="panel"><h3>Budget breakdown</h3><dl className="budget"><div><dt>Transport allowance</dt><dd>{currency.format(quote.transport)}</dd></div><div><dt>Stay & daily costs</dt><dd>{currency.format(quote.stay)}</dd></div><div><dt>Total estimate</dt><dd>{currency.format(quote.total)}</dd></div></dl><p className="small">Fixed sample rates per person, not a quoted airfare or hotel price. No payment details collected.</p><button className="primary w-full mt-4" onClick={()=>save("planned")}>Save itinerary</button><button className="secondary w-full mt-2" onClick={()=>save("demo-booked")}>Simulate booking</button><div className="quote-book-links"><Link href="/booking">Search flights →</Link><Link href={"/booking?type=hotel&city="+quote.destination.id}>Find hotels →</Link></div><p aria-live="polite" className="notice">{notice}</p></div></div>
       </section>}
       <section className="section" id="discover">
         <div className="section-heading"><div><p className="eyebrow">Explore the world</p><h2>Discover destinations</h2><p>Find inspiration for your next adventure.</p></div><label className="search-label">Search destinations<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="City, country or region"/></label></div>

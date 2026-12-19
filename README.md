@@ -1,23 +1,31 @@
-# Travelite
+# Travelite — travel search, planning & booking demo
 
-A travel planning portfolio project built around the original Travelite website, branding and destination imagery. Explore destinations, estimate a trip budget, generate an itinerary and simulate a booking.
+A full-stack travel application based on the original Travelite website, retaining its logo and travel photography. Explore destinations, compare simulated flight and hotel offers, build an itinerary, complete a test checkout and manage reservations.
 
-**Development branch:** `react-development` · **Original website:** [main](https://github.com/Faaz23/TravelWebsite/tree/main)
+**Latest implementation:** [react-development](https://github.com/Faaz23/TravelWebsite/tree/react-development) · **Original website:** [main](https://github.com/Faaz23/TravelWebsite/tree/main)
 
-## Features
+## Screenshots
 
-- Responsive destination catalogue with regional filters, search and favourites
-- Trip planner with departure date, number of travelers, length of stay and server-validated budget estimates in EUR
-- Suggested day-by-day itinerary and cost breakdown
-- Saved trips and simulated booking history (stored locally in your browser)
-- Original logo, photography and travel guide links
-- Optional Java API backed by a PostgreSQL destination-rate table
+| Flight search | Hotel search |
+| --- | --- |
+| ![Flight search and results](docs/screenshots/flight-search.jpg) | ![Hotel search and results](docs/screenshots/hotel-search.jpg) |
 
-All prices are illustrative sample rates. There are no real flights, hotel reservations, payments, customer accounts or payment credentials.
+![Reservation dashboard with confirmed demo flight and hotel](docs/screenshots/booking-dashboard.jpg)
+
+## What you can do
+
+- Search sample flight routes across 12 airports, with one-way/round-trip dates, traveler count and cabin class.
+- Search fictional hotels in 10 cities, specify check-in/out, guests and rooms; calculate nightly totals.
+- Filter by stops or hotel class, sort and compare up to three offers.
+- Review a server-calculated total, complete a simulated checkout or optional Stripe sandbox checkout, and receive a booking reference.
+- View and filter persistent reservation history, cancel simulated bookings and view confirmation details.
+- Explore the original destination catalogue, save favourites, plan itineraries and calculate budgets.
+
+**Demo inventory only:** flights, hotels, schedules and prices are fictional, and no real tickets or hotel reservations are issued. No real payment keys, passenger documents, card data or sensitive information are required. No authentication account is required for the portfolio demo: a private HTTP-only guest-session cookie scopes reservations on the server.
 
 ## Quick start (Windows / macOS / Linux)
 
-Install Node.js 22.12+ and Git. The default demo needs no database, Docker, external API credentials, or multiple terminals.
+Install Git and Node.js **22.13+** (Node.js 24 LTS recommended). The default demo needs no database installation, API credentials or multiple terminals.
 
 ```powershell
 cd $HOME
@@ -27,41 +35,82 @@ npm.cmd ci
 npm.cmd run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` instead of `npm.cmd` and `cd ~`. For future updates from the same directory: `git pull --ff-only`, then `npm ci` if dependencies changed, then `npm run start`.
+Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` instead of `npm.cmd` and `cd ~`. For future updates from the same directory: `git pull --ff-only origin react-development`, then `npm ci`, then `npm run start`.
 
-Choose Paris, a future date, five days and two travelers. Expect an illustrative total of €1,420 (€370 transport + €1,050 stay/daily costs). Save the itinerary or simulate a booking, then reload to verify My trips. Test filters and favorites from Explore.
+### Demo walkthrough
 
-## Architecture and stack
+1. Open **Flights & hotels** from the homepage. Berlin → Paris, round trip and future dates are preselected.
+2. Search flights, compare or filter results, select a flight and confirm the demo checkout.
+3. Switch to **Hotels** and search a city; select a property and complete a reservation.
+4. Open **Bookings**: both reservations are stored in the database. Reload the page, open the details and cancel a simulated reservation.
+5. The original trip planner continues to work independently. Choose Paris, five days and two travelers to see a €1,420 illustrative budget.
+
+## Architecture
 
 | Layer | Implementation |
 |---|---|
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
-| Standalone API | Next.js route handler, shared validation and seed catalogue |
-| Optional backend | Java 21, Spring Boot REST, Spring JDBC |
-| Optional database | PostgreSQL, idempotent schema/rate initialization |
-| Delivery | Docker Compose, GitHub Actions workflow |
-| Tests | Node test runner, Playwright, Spring Boot MockMvc (H2 test database) |
+| Booking API | Next.js route handlers, shared validation, server-side offer calculation |
+| Default booking persistence | Node built-in SQLite (file-backed, no installation) |
+| Optional full-stack mode | PostgreSQL, Spring Boot REST, Spring JDBC for destination rates |
+| Payments | Simulated payments (default), optional Stripe Checkout sandbox with verified session and signed webhook support |
+| Delivery | Docker Compose, GitHub Actions |
+| Testing | Node test runner, Playwright, Spring Boot MockMvc (H2) and PostgreSQL CI |
 
-Default mode: browser → Next.js quote route → deterministic sample rate catalogue. Optional full-stack mode: browser → Next.js quote route → Spring Boot → PostgreSQL rates. The browser never connects directly to the database. Saved trips remain in local browser storage in both modes. The optional Java service and Compose configuration require separate verification; the standalone demo does not depend on them.
+```mermaid
+flowchart LR
+  Browser --> Next[Next.js application]
+  Next --> Search[REST search and booking API]
+  Search --> DB[(SQLite or PostgreSQL)]
+  Search --> Stripe[Optional Stripe test Checkout]
+  Stripe --> Webhook[Signed webhook]
+  Webhook --> DB
+  Next --> Quote[Itinerary quote API]
+  Quote --> Spring[Optional Spring Boot service]
+  Spring --> PG[(PostgreSQL rates)]
+```
 
-### Optional full-stack setup
+Booking history is persisted on the server; favourite destinations and itinerary drafts remain in browser storage. Clearing the guest-session cookie creates a new private session. This is a guest-demo architecture, not a production customer-account service.
 
-Install Docker Desktop, then from the repository root copy `.env.example` to `.env` and add a unique local `TRAVELITE_DB_PASSWORD`. Do not commit the file.
+### API endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /api/search | Validate and search demo flights/hotels |
+| GET | /api/bookings | List only the current guest's bookings; report sandbox availability |
+| POST | /api/bookings | Server-price and create booking (idempotent by session/request ID) |
+| PATCH | /api/bookings | Cancel simulated reservations or verify/resume Stripe checkout |
+| POST | /api/stripe/webhook | Verify signed Stripe test events |
+| POST | /api/quote | Itinerary budget estimate |
+
+Server responses do not trust browser prices or booking status. Booking ownership is checked on every reservation action with a hashed opaque session identifier. The SQL layer uses parameter binding and unique constraints. Stripe confirmation requires a bound test session, matching amount/currency and paid status. The checkout return page also verifies the provider session.
+
+### Optional PostgreSQL & Java full-stack setup
+
+Install Docker Desktop, copy `.env.example` to `.env` and add a unique local `TRAVELITE_DB_PASSWORD`. Do not commit the file.
 
 ```powershell
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) once the API is ready. This mode uses PostgreSQL rates for estimates; the catalogue remains seeded with fictional prices. Database and API ports are not published to the host. Stop without deleting stored rates using `docker compose down`.
+Open [http://localhost:3000](http://localhost:3000) once the API is ready. This mode stores reservations and destination rates in PostgreSQL. Database and API ports are not published to the host. Stop without deleting stored data with `docker compose down`.
 
-Without Docker, run PostgreSQL locally and set `TRAVELITE_DB_URL`, `TRAVELITE_DB_USER`, `TRAVELITE_DB_PASSWORD` before running `mvn -f backend/pom.xml spring-boot:run`. Set `TRAVELITE_API_URL=http://127.0.0.1:8080` in `.env.local` for Next.js.
+Without Docker, set `DATABASE_URL` for reservation storage and separately configure the Spring service with `TRAVELITE_DB_URL`, `TRAVELITE_DB_USER`, `TRAVELITE_DB_PASSWORD`; run `mvn -f backend/pom.xml spring-boot:run`. Set `TRAVELITE_API_URL=http://127.0.0.1:8080` for the itinerary route if using Spring.
 
-### API
+### Optional Stripe sandbox
 
-- `POST /api/quote`: origin, destinationId, departure (ISO date), days (1–30), travelers (1–9). Returns an estimated EUR total and breakdown.
-- Java service: `GET /api/destinations`, `GET /api/health`, `POST /api/quote`.
+Default simulated checkout works without any key. To try Stripe-hosted test checkout, set these in **your local** `.env.local` (never commit, never paste actual keys into a public chat):
 
-### Verification commands
+```dotenv
+STRIPE_SECRET_KEY=your_sandbox_secret_key
+TRAVELITE_PUBLIC_URL=http://localhost:3000
+```
+
+The application rejects live keys. Restart and select **Stripe test checkout**; use only the payment provider's documented test card. Following a successful test payment, the returned booking is verified by the backend. A pending session can be resumed or verified from **Bookings**.
+
+For signed event delivery, configure Stripe CLI or the dashboard for the `checkout.session.completed` event routed to `/api/stripe/webhook`, with the signing secret in `STRIPE_WEBHOOK_SECRET`. The app does not issue real refunds or reservations. Cancellation is implemented only for simulated payments. See [Stripe's test cards](https://docs.stripe.com/testing) and [checkout fulfillment](https://docs.stripe.com/checkout/fulfillment).
+
+### Verification
 
 ```bash
 npm ci
@@ -73,10 +122,10 @@ npm run test:e2e
 mvn -f backend/pom.xml verify
 ```
 
-Browser tests cover the saved trip, sample booking, favourites, filtering and responsive layout. Java tests cover quote validation and database-backed rates using H2. GitHub Actions is configured to run frontend and backend checks on development branch commits.
+Tests cover price calculation, invalid dates and guests, request replay and ownership, data persistence, rejecting forged Stripe confirmations, destination filtering, responsive layout, simulated flight/hotel checkout and cancellation. The CI workflow additionally tests the booking contract against a PostgreSQL service.
 
 ## Security / limitations
 
-The legacy client-side flight API request is disabled on this branch. Any previously exposed credential should be revoked/rotated at the provider; removing it from current source does not remove it from Git history or the original branch. No live API key is required. The original main branch is preserved. The legacy static HTML is retained for reference. It is not the maintained runtime; launch the Next.js app for the new features.
+The legacy client-side flight API request is disabled on this branch. Any previously exposed credential should be revoked/rotated at the provider; removing it from current source does not remove it from Git history or the original branch. The original main branch is preserved. The legacy static HTML is retained for reference.
 
-This is a demo, not a production booking platform: no account authentication, external flight availability, real payments or server-side personal trip storage. Do not enter sensitive personal details. Itineraries repeat suggested activities for longer trips, and rates are intentionally illustrative.
+This is a demo, not a production travel agency: no live flight or hotel inventory, actual ticket issuance, production accounts or payment processing. The search engine deliberately generates clearly labelled sample data and never sends requests to a travel provider. The optional Stripe integration needs a valid test key; live provider integration and a public database-backed deployment are separate tasks. Before public service use, add authentication, retention controls, abuse/rate limiting, provider agreements and operational monitoring.

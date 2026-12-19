@@ -10,3 +10,8 @@ backend/target/
 *.log
 test-results/
 playwright-report/
+
+.travelite/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

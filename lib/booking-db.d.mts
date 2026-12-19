@@ -1,0 +1,11 @@
+import type {Booking,Search,Offer,PaymentMethod} from './booking.mjs';
+export type BookingRow={id:string;owner:string;request_id:string;search_json:string;offer_json:string;amount:number;status:Booking['status'];payment_method:PaymentMethod;stripe_session_id:string|null;created_at:string};
+export function ownerHash(token:string):string;
+export function publicBooking(row:BookingRow):Booking;
+export function listBookings(owner:string):Promise<Booking[]>;
+export function getBooking(owner:string,id:string):Promise<BookingRow>;
+export function createBooking(owner:string,resolved:{search:Search;offer:Offer;paymentMethod:PaymentMethod;requestId:string}):Promise<BookingRow>;
+export function cancelDemo(owner:string,id:string):Promise<Booking>;
+export function attachStripeSession(id:string,sessionId:string):Promise<BookingRow>;
+export function confirmStripe(session:unknown):Promise<boolean>;
+export function closeBookingDb():Promise<void>;

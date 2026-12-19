@@ -30,3 +30,27 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B -f backend/pom.xml verify
+  booking-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: travelite_ci
+          POSTGRES_USER: travelite_ci
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U travelite_ci -d travelite_ci"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/booking.test.mjs
+        env:
+          TEST_DATABASE_URL: postgresql://travelite_ci:local_ci_only@127.0.0.1:5432/travelite_ci

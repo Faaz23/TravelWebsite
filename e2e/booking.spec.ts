@@ -1,0 +1,71 @@
+import {test,expect} from "@playwright/test";
+import {randomUUID} from "node:crypto";
+
+test("flight search, comparison, booking, history and cancellation",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("link",{name:"Flights & hotels",exact:true}).click();
+  await page.getByRole("button",{name:"Search flights",exact:true}).click();
+  await expect(page.locator(".offer-card")).toHaveCount(4);
+  await page.getByLabel("Compare",{exact:true}).first().check();
+  await page.getByLabel("Compare",{exact:true}).nth(1).check();
+  await expect(page.getByRole("heading",{name:"Compare selected offers"})).toBeVisible();
+  await page.getByRole("combobox",{name:"Stops",exact:true}).selectOption("nonstop");
+  await expect(page.locator(".offer-card")).toHaveCount(3);
+  await page.getByRole("button",{name:"Select flight"}).first().click();
+  await expect(page.getByRole("heading",{name:"Review your reservation"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Confirm demo booking"})).toBeDisabled();
+  await page.getByLabel("I understand this is a fictional booking and not a real reservation.").check();
+  await page.getByRole("button",{name:"Confirm demo booking"}).click();
+  await expect(page.getByRole("heading",{name:"Demo booking confirmed!"})).toBeVisible();
+  await page.locator("#confirmation").getByRole("link",{name:"My bookings"}).click();
+  await expect(page.locator(".history-card")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator(".status-tag")).toHaveText("confirmed");
+  await page.getByRole("button",{name:"Details",exact:true}).click();
+  await expect(page.locator("#receipt")).toBeVisible();
+  await page.getByRole("button",{name:"Cancel booking",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm cancellation",exact:true}).click();
+  await expect(page.locator(".status-tag")).toHaveText("cancelled");
+  await page.reload();
+  await expect(page.locator(".status-tag")).toHaveText("cancelled");
+});
+test("hotel search, class filter and reservation",async({page})=>{
+  await page.goto("/booking?type=hotel");
+  await expect(page.getByRole("button",{name:"Search hotels"})).toBeVisible();
+  await page.getByRole("button",{name:"Search hotels"}).click();
+  await expect(page.locator(".offer-card")).toHaveCount(4);
+  await page.getByRole("combobox",{name:"Hotel class",exact:true}).selectOption("5");
+  await expect(page.locator(".offer-card")).toHaveCount(1);
+  await page.getByRole("button",{name:"Select hotel",exact:true}).click();
+  await page.getByLabel("I understand this is a fictional booking and not a real reservation.").check();
+  await page.getByRole("button",{name:"Confirm demo booking"}).click();
+  await expect(page.getByRole("heading",{name:"Demo booking confirmed!"})).toBeVisible();
+  await page.locator("#confirmation").getByRole("link",{name:"My bookings"}).click();
+  await expect(page.locator(".history-card")).toContainText("Harbor Grand Suites");
+  await expect(page.locator(".history-card")).toContainText("Hotel");
+  const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+  expect(widths.scroll).toBeLessThanOrEqual(widths.client+1);
+});
+test("API recalculates totals, deduplicates requests and separates guest sessions",async({page,browser})=>{
+  await page.goto("/booking");
+  await page.request.get("/api/bookings");
+  const d=new Date();d.setDate(d.getDate()+5);const departure=d.toISOString().slice(0,10);
+  const search={kind:"flight",from:"BER",to:"CDG",departure,tripType:"one-way",cabin:"economy",travelers:1};
+  const found=await page.request.post("/api/search",{data:search});expect(found.ok()).toBeTruthy();
+  const offer=(await found.json()).offers[0];
+  const input={search,offerId:offer.id,paymentMethod:"demo",requestId:randomUUID(),amount:1};
+  const first=await page.request.post("/api/bookings",{data:input});expect(first.status()).toBe(201);
+  const booking=(await first.json()).booking;expect(booking.amount).toBe(offer.amount);
+  const retry=await page.request.post("/api/bookings",{data:input});expect((await retry.json()).booking.id).toBe(booking.id);
+  const history=await page.request.get("/api/bookings");expect((await history.json()).bookings).toHaveLength(1);
+  const forged=await page.request.post("/api/bookings",{data:{...input,requestId:randomUUID(),offerId:"fake"}});expect(forged.status()).toBe(400);
+  const other=await browser.newContext();
+  try{
+    const response=await other.request.get("http://127.0.0.1:3100/api/bookings");
+    expect((await response.json()).bookings).toHaveLength(0);
+    const cancel=await other.request.patch("http://127.0.0.1:3100/api/bookings",{data:{id:booking.id,action:"cancel"}});
+    expect(cancel.status()).toBe(404);
+  }finally{await other.close();}
+  const cross=await page.request.patch("/api/bookings",{headers:{origin:"https://example.invalid"},data:{id:booking.id,action:"cancel"}});
+  expect(cross.status()).toBe(403);
+});

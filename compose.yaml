@@ -29,6 +29,13 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       TRAVELITE_API_URL: http://api:8080
+      TRAVELITE_PG_HOST: db
+      TRAVELITE_PG_DATABASE: travelite
+      TRAVELITE_PG_USER: travelite
+      TRAVELITE_DB_PASSWORD: ${TRAVELITE_DB_PASSWORD:?Set a local database password in .env}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      TRAVELITE_PUBLIC_URL: ${TRAVELITE_PUBLIC_URL:-}
     depends_on:
       - api
 volumes:
