@@ -213,3 +213,29 @@ footer{background:#232e33;color:#fff}
 .heritage-pin:hover,.heritage-pin:focus-visible{z-index:3}
 .heritage-pin:hover img{transform:scale(1.12)}
 @media(max-width:620px){.heritage-map-bg{min-height:280px}.heritage-pin svg{width:15px;height:20px}.heritage-pin{width:clamp(40px,11vw,65px)}.heritage-pin span{font-size:8px}.hero h1{font-size:clamp(30px,8vw,45px)}}
+
+/* Cinematic travel storytelling, progressive enhancement and native scrolling. */
+html{scroll-behavior:smooth}
+.hero{min-height: min(850px, 90svh);background-image:linear-gradient(90deg,rgba(8,24,34,.77),rgba(8,24,34,.12)),url("/travelite/hero.jpg")}
+.hero-copy{animation:travel-arrive .9s cubic-bezier(.2,.7,.2,1) both}
+.planner{animation:travel-arrive 1s .12s cubic-bezier(.2,.7,.2,1) both}
+@keyframes travel-arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.heritage-places{background:#102c38;padding:clamp(28px,5vw,65px) 0 0}
+.heritage-places h2{position:relative;top:auto;margin:0 0 18px;font-size:clamp(30px,5vw,58px)}
+.heritage-map{max-width:1600px;isolation:isolate}
+.heritage-map-bg{filter:saturate(.85) contrast(1.05);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 85%,transparent)}
+.heritage-pin{transition:filter .25s,scale .25s;filter:drop-shadow(0 5px 8px #0007)}
+.heritage-pin img{border-radius:9px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.heritage-pin:hover,.heritage-pin:focus-visible{scale:1.12}
+.heritage-pin span{background:#10232df0;padding:4px 8px}
+#discover{padding-top:clamp(48px,8vw,100px);padding-bottom:clamp(48px,8vw,100px)}
+.guide-section{background:linear-gradient(180deg,#fff,#eaf5f8 30%,#f3f6f7)}
+.destination-card,.guide-grid a{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.destination-card:hover,.guide-grid a:hover{transform:translateY(-5px);box-shadow:0 16px 35px #102c3820}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .heritage-map,.section-heading,.destination-card,.guide-grid a,.trip-row{animation:travel-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+  }
+}
+@media(max-width:620px){.hero{min-height:auto}.heritage-map-bg{min-height:290px}.heritage-pin span{padding:2px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-copy,.planner,.heritage-map,.section-heading,.destination-card,.guide-grid a,.trip-row{animation:none!important}.heritage-pin:hover,.heritage-pin:focus-visible{scale:1}}
