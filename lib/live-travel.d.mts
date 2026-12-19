@@ -1,0 +1,13 @@
+export type LiveFlightSearch={kind:'flight';from:string;to:string;tripType:'one-way'|'round-trip';departure:string;returnDate:string|null;travelers:number;cabin:'economy'|'premium_economy'|'business'|'first'};
+export type LiveHotelSearch={kind:'hotel';city:string;checkIn:string;checkOut:string;guests:number;rooms:number};
+export type LiveSearch=LiveFlightSearch|LiveHotelSearch;
+export type ExternalLink={name:string;url:string};
+export type ProviderMode='external'|'sandbox'|'live'|'locked';
+export type FlightSlice={origin:string;destination:string;departure:string;arrival:string;duration:string|null;stops:number;segments:{origin:string;destination:string;departure:string;arrival:string;airline:string;flightNumber:string|null}[]};
+type Common={id:string;name:string;amount:string;currency:string;expiresAt:string|null};
+export type ProviderOffer=(Common&{kind:'flight';slices:FlightSlice[]})|(Common&{kind:'hotel';address:string;stars:number|null;reviewScore:number|null;reviewCount:number|null;image:string|null;dueAtProperty:string|null;dueCurrency:string|null});
+export type LiveResult={search:LiveSearch;mode:ProviderMode;offers:ProviderOffer[];links:ExternalLink[];truncated:boolean};
+export const liveAirports:{code:string;city:string}[];
+export const liveCities:{id:string;name:string;country:string;latitude:number;longitude:number}[];
+export function validateLiveSearch(input:unknown,today?:string):LiveSearch;
+export function externalSearchLinks(search:LiveSearch):ExternalLink[];

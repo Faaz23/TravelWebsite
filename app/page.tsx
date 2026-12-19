@@ -57,11 +57,11 @@ export default function Home() {
     <header className="site-header"><div className="nav-wrap">
       <a href="#" className="brand"><img src={asset("logo.png")} alt="" width="45" height="45"/><span>Travelite</span></a>
       <nav aria-label="Main navigation"><a href="#discover">Explore</a><a href="#plan">Itinerary</a><Link href="/booking">Flights &amp; hotels</Link><Link href="/bookings">Bookings</Link><a href="#trips">My trips <span className="count">{saved.length}</span></a></nav>
-      <Link className="nav-cta" href="/booking">Book travel</Link>
+      <Link className="nav-cta" href="/travel">Real travel search</Link>
     </div></header>
     <main>
       <section className="hero" id="plan"><div className="hero-inner">
-        <div className="hero-copy"><p className="eyebrow">Explore • Discover • Plan</p><h1>A journey<br/>to remember.</h1><p>Find your next destination and build a trip around your time, interests and budget.</p><div className="hero-book-links"><Link href="/booking">✈ Search flights</Link><Link href="/booking?type=hotel">▤ Find hotels</Link></div></div>
+        <div className="hero-copy"><p className="eyebrow">Explore • Discover • Plan</p><h1>A journey<br/>to remember.</h1><p>Find your next destination and build a trip around your time, interests and budget.</p><div className="hero-book-links"><Link href="/travel">✈ Search real flights</Link><Link href="/travel?type=hotel">▤ Find real hotels</Link></div></div>
         <form className="planner" onSubmit={submit}>
           <div className="flex items-center justify-between gap-2"><h2>Plan your journey</h2><span className="demo-tag">Demo</span></div>
           <label>From<input required maxLength={80} minLength={2} placeholder="Departure city" value={trip.origin} onChange={e=>change("origin",e.target.value)}/></label>

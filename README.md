@@ -1,6 +1,6 @@
-# Travelite — travel search, planning & booking demo
+# Travelite — travel search, itinerary planning & booking demo
 
-A full-stack travel application based on the original Travelite website, retaining its logo and travel photography. Explore destinations, compare simulated flight and hotel offers, build an itinerary, complete a test checkout and manage reservations.
+A full-stack travel application based on the original Travelite website, retaining its logo and travel photography. Search real travel providers, optionally retrieve flight and accommodation offers through a server-side Duffel integration, explore destinations, build itineraries and manage separate demo reservations.
 
 **Latest implementation:** [react-development](https://github.com/Faaz23/TravelWebsite/tree/react-development) · **Original website:** [main](https://github.com/Faaz23/TravelWebsite/tree/main)
 
@@ -13,6 +13,17 @@ A full-stack travel application based on the original Travelite website, retaini
 ![Reservation dashboard with confirmed demo flight and hotel](docs/screenshots/booking-dashboard.jpg)
 
 ## What you can do
+
+### Real travel search (`/travel`)
+
+- Search flights by airport/city code, dates, adults, cabin and trip type; search hotels by city, dates, guests and rooms.
+- With no API key, generate search links to Skyscanner, Google Flights, Booking.com and Google Hotels. Check actual availability and prices on the external provider and book there.
+- With an approved Duffel configuration, retrieve flight options and accommodation results on the server, filter and compare up to three offers, and preserve the original quoted currencies.
+- Clearly distinguish external search (no retrieved inventory), Duffel sandbox (test offers), and explicitly enabled live provider results. Provider failures are reported, not silently replaced with fictional quotes.
+
+External links start a **new provider search**, not a reservation of a particular offer. Confirm the prefilled dates, passengers and final price on the provider. Travelite does not create genuine orders, issue tickets or make payments for live travel.
+
+### Separate booking sandbox (`/booking`)
 
 - Search sample flight routes across 12 airports, with one-way/round-trip dates, traveler count and cabin class.
 - Search fictional hotels in 10 cities, specify check-in/out, guests and rooms; calculate nightly totals.
@@ -39,10 +50,10 @@ Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` i
 
 ### Demo walkthrough
 
-1. Open **Flights & hotels** from the homepage. Berlin → Paris, round trip and future dates are preselected.
-2. Search flights, compare or filter results, select a flight and confirm the demo checkout.
-3. Switch to **Hotels** and search a city; select a property and complete a reservation.
-4. Open **Bookings**: both reservations are stored in the database. Reload the page, open the details and cancel a simulated reservation.
+1. Open **Real travel search** from the homepage, or navigate to [http://localhost:3000/travel](http://localhost:3000/travel). Search Berlin → Paris using future dates, then choose an external travel provider.
+2. Switch to **Hotels** and select a city; open a hotel search on a real provider.
+3. For the independent checkout demo, open [http://localhost:3000/booking](http://localhost:3000/booking). Search sample flights or hotels, compare and filter results, then select an offer and confirm a simulated reservation.
+4. Open **Bookings**: demo reservations are stored in the database. Reload the page, open the details and cancel a simulated reservation.
 5. The original trip planner continues to work independently. Choose Paris, five days and two travelers to see a €1,420 illustrative budget.
 
 ## Architecture
@@ -50,6 +61,7 @@ Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` i
 | Layer | Implementation |
 |---|---|
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Travel search | Next.js route handler, Duffel flights/stays adapters, external provider handoff |
 | Booking API | Next.js route handlers, shared validation, server-side offer calculation |
 | Default booking persistence | Node built-in SQLite (file-backed, no installation) |
 | Optional full-stack mode | PostgreSQL, Spring Boot REST, Spring JDBC for destination rates |
@@ -60,7 +72,10 @@ Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` i
 ```mermaid
 flowchart LR
   Browser --> Next[Next.js application]
-  Next --> Search[REST search and booking API]
+  Next --> Travel[Travel search API]
+  Travel --> Duffel[Optional Duffel provider]
+  Browser --> External[External travel providers]
+  Next --> Search[Demo search and booking API]
   Search --> DB[(SQLite or PostgreSQL)]
   Search --> Stripe[Optional Stripe test Checkout]
   Stripe --> Webhook[Signed webhook]
@@ -76,6 +91,8 @@ Booking history is persisted on the server; favourite destinations and itinerary
 
 | Method | Path | Purpose |
 |---|---|---|
+| GET | /api/travel-search | Report configured search mode |
+| POST | /api/travel-search | Validate and search provider offers or generate external search links |
 | POST | /api/search | Validate and search demo flights/hotels |
 | GET | /api/bookings | List only the current guest's bookings; report sandbox availability |
 | POST | /api/bookings | Server-price and create booking (idempotent by session/request ID) |
@@ -96,6 +113,21 @@ docker compose up --build
 Open [http://localhost:3000](http://localhost:3000) once the API is ready. This mode stores reservations and destination rates in PostgreSQL. Database and API ports are not published to the host. Stop without deleting stored data with `docker compose down`.
 
 Without Docker, set `DATABASE_URL` for reservation storage and separately configure the Spring service with `TRAVELITE_DB_URL`, `TRAVELITE_DB_USER`, `TRAVELITE_DB_PASSWORD`; run `mvn -f backend/pom.xml spring-boot:run`. Set `TRAVELITE_API_URL=http://127.0.0.1:8080` for the itinerary route if using Spring.
+
+### Optional Duffel travel API
+
+The default external-search mode requires no account. To test the API connection locally, create a Duffel account and obtain a **test** access token from the provider. Add it to the ignored local file `.env.local` (never commit or share the token):
+
+```dotenv
+DUFFEL_ACCESS_TOKEN=your_duffel_test_access_token
+DUFFEL_ENABLE_LIVE_SEARCH=false
+```
+
+Restart and open `/travel`. A valid test token shows Duffel sandbox results; these are not actual prices or bookable inventory. Flight and hotel search availability depends on the account and supplier support. Actual provider calls require credentials; automated tests exercise the adapters with mocked provider responses, not a live account.
+
+**Live search is intentionally disabled by default.** Do not enable it for a public search-only portfolio without confirming that the provider approves this use case and reviewing account pricing: Duffel may charge excess-search fees and may not be suitable for metasearch without bookings. If approved, activate your provider account, use the authorized live token and explicitly set `DUFFEL_ENABLE_LIVE_SEARCH=true` locally. Even then, results are attributed provider quotes, not real bookings made in Travelite. A small in-process search limit is not a production billing or abuse-control solution.
+
+See [Duffel API documentation](https://duffel.com/docs), [pricing](https://duffel.com/pricing) and [search-to-book ratio guidance](https://duffel.com/docs/guides/look-to-book-ratio). Real order issuance requires a separately authorized booking integration and operational safeguards.
 
 ### Optional Stripe sandbox
 
@@ -122,10 +154,10 @@ npm run test:e2e
 mvn -f backend/pom.xml verify
 ```
 
-Tests cover price calculation, invalid dates and guests, request replay and ownership, data persistence, rejecting forged Stripe confirmations, destination filtering, responsive layout, simulated flight/hotel checkout and cancellation. The CI workflow additionally tests the booking contract against a PostgreSQL service.
+Tests cover price calculation, invalid dates and guests, request replay and ownership, data persistence, rejecting forged Stripe confirmations, destination filtering, responsive layout, simulated flight/hotel checkout and cancellation, provider-mode gating, mocked travel API responses, search validation and external travel search links. The CI workflow additionally tests the booking contract against a PostgreSQL service.
 
 ## Security / limitations
 
 The legacy client-side flight API request is disabled on this branch. Any previously exposed credential should be revoked/rotated at the provider; removing it from current source does not remove it from Git history or the original branch. The original main branch is preserved. The legacy static HTML is retained for reference.
 
-This is a demo, not a production travel agency: no live flight or hotel inventory, actual ticket issuance, production accounts or payment processing. The search engine deliberately generates clearly labelled sample data and never sends requests to a travel provider. The optional Stripe integration needs a valid test key; live provider integration and a public database-backed deployment are separate tasks. Before public service use, add authentication, retention controls, abuse/rate limiting, provider agreements and operational monitoring.
+This is a portfolio application, not a production travel agency. The default mode links to external travel search; the optional Duffel adapter retrieves provider inventory only with an authorized configuration. Live provider responses have not been verified without valid live credentials. The separate demo booking engine deliberately generates clearly labelled sample data. Travelite does not issue real tickets, create real hotel reservations or process live payments. Before public service use, add authentication, retention controls, distributed abuse/rate limiting, provider agreements, billing protections and operational monitoring.

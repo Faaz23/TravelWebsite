@@ -81,7 +81,7 @@ export default function BookingSearch(){
     finally{setPayBusy(false);}
   }
   return <><BookingHeader active="search"/><main className="booking-main">
-    <section className="booking-hero"><div className="booking-hero-inner"><p className="eyebrow">Travelite booking desk</p><h1>Find your next flight or stay.</h1><p>Explore sample offers, compare options and try a complete booking checkout.</p></div></section>
+    <section className="booking-hero"><div className="booking-hero-inner"><p className="eyebrow">Travelite booking desk</p><h1>Find your next flight or stay.</h1><p>Explore sample offers, compare options and try a complete booking checkout.</p><Link className="live-hero-link" href="/travel">Search real flights &amp; hotels →</Link></div></section>
     <section className="section booking-search-section">
       <div className="booking-search-panel"><div className="booking-tabs" role="group" aria-label="Booking type"><button disabled={payBusy} className={kind==="flight"?"booking-tab active":"booking-tab"} aria-pressed={kind==="flight"} onClick={()=>switchKind("flight")}>✈ Flights</button><button disabled={payBusy} className={kind==="hotel"?"booking-tab active":"booking-tab"} aria-pressed={kind==="hotel"} onClick={()=>switchKind("hotel")}>▤ Hotels</button><span className="demo-tag">Demo inventory</span></div>
         <form onSubmit={search}><fieldset disabled={busy||payBusy} className="booking-fields">
