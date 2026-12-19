@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Audiowide&display=swap");
 @import "tailwindcss";
 :root{--ink:#17232a;--muted:#60717b;--blue:#176c88;--pale:#eaf5f8;--line:#dce5e8}
 *{box-sizing:border-box}
@@ -199,3 +200,16 @@ footer{background:#232e33;color:#fff}
 .live-slice summary{font-size:13px;color:var(--blue);cursor:pointer}
 .live-hotel-photo{width:94px;height:72px;object-fit:cover;border-radius:8px}
 @media(max-width:480px){.live-flight-row{gap:4px}.live-flight-row strong{font-size:17px}.live-flight-row p,.live-flight-row span{font-size:11px}.external-links a{width:100%}}
+
+/* Restore the original Travelite identity without legacy absolute page offsets. */
+.brand,.hero h1,.booking-hero h1,h2,.heritage-pin span{font-family:"Audiowide","Trebuchet MS",sans-serif;font-weight:400;letter-spacing:normal}
+.heritage-places{position:relative;background:#173541;color:white;text-align:center;overflow:hidden}
+.heritage-places h2{position:absolute;top:3%;left:0;right:0;z-index:2;text-shadow:0 2px 8px #000;pointer-events:none}
+.heritage-map{position:relative;width:100%;margin:auto}
+.heritage-map-bg{display:block;width:100%;height:auto;min-height:320px;object-fit:fill}
+.heritage-pin{position:absolute;transform:translate(-50%,-20%);display:flex;flex-direction:column;align-items:center;color:white;gap:3px;width:clamp(54px,9vw,125px);z-index:1}
+.heritage-pin img{width:100%;aspect-ratio:1.55;object-fit:cover;border:2px solid white;border-radius:4px;box-shadow:0 3px 12px #0008;transition:transform .2s}
+.heritage-pin span{font-size:clamp(8px,1vw,13px);background:#10232ddd;padding:2px 4px;border-radius:3px}
+.heritage-pin:hover,.heritage-pin:focus-visible{z-index:3}
+.heritage-pin:hover img{transform:scale(1.12)}
+@media(max-width:620px){.heritage-map-bg{min-height:280px}.heritage-pin svg{width:15px;height:20px}.heritage-pin{width:clamp(40px,11vw,65px)}.heritage-pin span{font-size:8px}.hero h1{font-size:clamp(30px,8vw,45px)}}
