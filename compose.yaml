@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: travelite
+      POSTGRES_USER: travelite
+      POSTGRES_PASSWORD: ${TRAVELITE_DB_PASSWORD:?Set a local database password in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travelite -d travelite"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - travelite-db:/var/lib/postgresql/data
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      TRAVELITE_DB_URL: jdbc:postgresql://db:5432/travelite
+      TRAVELITE_DB_USER: travelite
+      TRAVELITE_DB_PASSWORD: ${TRAVELITE_DB_PASSWORD:?Set a local database password in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      TRAVELITE_API_URL: http://api:8080
+    depends_on:
+      - api
+volumes:
+  travelite-db:

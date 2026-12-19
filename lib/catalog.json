@@ -1,0 +1,8 @@
+[
+  {"id":"paris","name":"Paris","country":"France","region":"Europe","image":"Eiffel.jpg","daily":105,"flight":185,"description":"Walk along the Seine, explore galleries and discover the city's historic neighbourhoods.","activities":["Eiffel Tower and Seine walk","Louvre and Tuileries Garden","Montmartre and local cafés"]},
+  {"id":"agra","name":"Agra","country":"India","region":"Asia","image":"india.jpeg","daily":45,"flight":540,"description":"Explore Mughal architecture, lively markets and the iconic Taj Mahal.","activities":["Taj Mahal at sunrise","Agra Fort and heritage walk","Local craft markets"]},
+  {"id":"sydney","name":"Sydney","country":"Australia","region":"Oceania","image":"opera.png","daily":130,"flight":840,"description":"Experience the harbour, surf beaches and coastal walks.","activities":["Opera House and harbour walk","Bondi to Coogee coastal walk","Royal Botanic Garden"]},
+  {"id":"cairo","name":"Cairo","country":"Egypt","region":"Africa","image":"Egypt.jpg","daily":55,"flight":285,"description":"Discover ancient monuments, museums and bustling bazaars.","activities":["Giza pyramids","Egyptian Museum","Historic Cairo and Khan el-Khalili"]},
+  {"id":"niagara","name":"Niagara Falls","country":"Canada","region":"North America","image":"niagra.jpeg","daily":115,"flight":510,"description":"See the spectacular falls and scenic trails by the river.","activities":["Falls viewpoint and promenade","Niagara Parks trail","Niagara-on-the-Lake"]},
+  {"id":"rio","name":"Rio de Janeiro","country":"Brazil","region":"South America","image":"rio.jpg","daily":75,"flight":650,"description":"Discover famous beaches, mountain viewpoints and vibrant neighbourhoods.","activities":["Sugarloaf Mountain","Copacabana and Ipanema","Botanical Garden"]}
+]
