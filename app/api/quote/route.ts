@@ -6,7 +6,7 @@ export async function POST(request:Request) {
   try {
     const quote=quoteTrip(input);
     const service=process.env.TRAVELITE_API_URL;
-    if (!service) return NextResponse.json(quote);
+    if (!service || quote.trip.destinationId.startsWith("geo-")) return NextResponse.json(quote);
     const response=await fetch(new URL("/api/quote",service),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(quote.trip),signal:AbortSignal.timeout(6000),cache:"no-store"});
     if (!response.ok) return NextResponse.json({error:"Travel service could not calculate your estimate. Try again."},{status:502});
     return NextResponse.json(await response.json());
