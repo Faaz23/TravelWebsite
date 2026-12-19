@@ -5,6 +5,7 @@ import Link from "next/link";
 import {catalog,makeItinerary,todayISO} from "../lib/planner.mjs";
 import type {Trip, Quote, Destination} from "../lib/planner.mjs";
 
+type City = {id:number;name:string;country?:string;admin1?:string;latitude:number;longitude:number;feature_code?:string};
 type Saved = {id:string;quote:Quote;created:string;status:"planned"|"demo-booked"};
 const currency = new Intl.NumberFormat("en-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const asset = (image:string) => "/travelite/"+image;
@@ -26,6 +27,26 @@ export default function Home() {
   const [region,setRegion]=useState("All");
   const [query,setQuery]=useState("");
   const [onlySaved,setOnlySaved]=useState(false);
+  const [cities,setCities]=useState<City[]>([]);
+  const [cityStatus,setCityStatus]=useState("");
+  useEffect(()=>{
+    setCities([]);setCityStatus("");
+    const name=query.trim();
+    if(name.length<3||onlySaved||region!=="All")return;
+    const controller=new AbortController();
+    setCityStatus("Searching worldwide…");
+    const timer=setTimeout(async()=>{
+      try{
+        const url=new URL("https://geocoding-api.open-meteo.com/v1/search");
+        url.search=new URLSearchParams({name,count:"20",language:"en",format:"json"}).toString();
+        const response=await fetch(url,{signal:controller.signal});
+        if(!response.ok)throw new Error("Search unavailable");
+        const data=await response.json();
+        if(!controller.signal.aborted){setCities((Array.isArray(data.results)?data.results:[]).filter((c:City)=>c.feature_code?.startsWith("PPL")&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)));setCityStatus("");}
+      }catch{if(!controller.signal.aborted)setCityStatus("Worldwide search unavailable. Please try again.");}
+    },450);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[query,region,onlySaved]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -79,7 +100,10 @@ export default function Home() {
       <section className="section" id="discover">
         <div className="section-heading"><div><p className="eyebrow">Explore the world</p><h2>Discover destinations</h2><p>Find inspiration for your next adventure.</p></div><label className="search-label">Search destinations<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="City, country or region"/></label></div>
         <div className="filters" aria-label="Filter by region">{regions.map(r=><button key={r} className={region===r?"chip active":"chip"} aria-pressed={region===r} onClick={()=>setRegion(r)}>{r}</button>)}<button className={onlySaved?"chip active":"chip"} aria-pressed={onlySaved} onClick={()=>setOnlySaved(v=>!v)}>♥ Saved</button></div>
-        {visible.length===0?<p className="empty">No destinations match. <button className="text-link" onClick={()=>{setQuery("");setRegion("All");setOnlySaved(false);}}>Reset filters</button></p>:<div className="dest-grid">{visible.map(d=><article className="destination-card" key={d.id}><div className="card-photo"><img src={asset(d.image)} alt={d.name} loading="lazy"/><button className="favorite" aria-pressed={favorites.includes(d.id)} aria-label={(favorites.includes(d.id)?"Remove ":"Save ")+d.name+" from favorites"} onClick={()=>toggleFavorite(d.id)}>{favorites.includes(d.id)?"♥":"♡"}</button></div><div className="card-text"><span className="small">{d.country} · {d.region}</span><h3>{d.name}</h3><p>{d.description}</p><div className="card-bottom"><span>From <strong>{currency.format(d.daily)}</strong> / day*</span><button className="text-link" onClick={()=>selectDestination(d)}>Plan trip →</button></div></div></article>)}</div>}
+        {visible.length===0&&cities.length===0&&!cityStatus?<p className="empty">No destinations match. <button className="text-link" onClick={()=>{setQuery("");setRegion("All");setOnlySaved(false);}}>Reset filters</button></p>:<div className="dest-grid">{visible.map(d=><article className="destination-card" key={d.id}><div className="card-photo"><img src={asset(d.image)} alt={d.name} loading="lazy"/><button className="favorite" aria-pressed={favorites.includes(d.id)} aria-label={(favorites.includes(d.id)?"Remove ":"Save ")+d.name+" from favorites"} onClick={()=>toggleFavorite(d.id)}>{favorites.includes(d.id)?"♥":"♡"}</button></div><div className="card-text"><span className="small">{d.country} · {d.region}</span><h3>{d.name}</h3><p>{d.description}</p><div className="card-bottom"><span>From <strong>{currency.format(d.daily)}</strong> / day*</span><button className="text-link" onClick={()=>selectDestination(d)}>Plan trip →</button></div></div></article>)}</div>}
+        {cityStatus&&<p role="status">{cityStatus}</p>}
+        {cities.length>0&&<div className="dest-grid">{cities.map(c=><article className="destination-card" key={c.id}><div className="card-text"><span className="small">{c.country} {c.admin1?" · "+c.admin1:""}</span><h3>{c.name}</h3><p>Explore this destination and check travel options.</p><div className="card-bottom"><a className="text-link" href={"https://www.openstreetmap.org/?mlat="+c.latitude+"&mlon="+c.longitude+"#map=12/"+c.latitude+"/"+c.longitude} target="_blank" rel="noreferrer">Map →</a><a className="text-link" href={"https://www.booking.com/searchresults.html?ss="+encodeURIComponent(c.name+", "+(c.country||""))} target="_blank" rel="noreferrer">Hotels →</a></div><a href={"https://en.wikivoyage.org/wiki/Special:Search?search="+encodeURIComponent(c.name)} target="_blank" rel="noreferrer">Travel guide →</a><p className="small"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Location data by Open-Meteo / GeoNames</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer">CC BY-NC 4.0</a></p></div></article>)}</div>}
+        <p className="small">Worldwide city search is available under All. Budget and itinerary estimates currently apply to featured destinations only.</p>
         <p className="small mt-4">*Illustrative daily allowance per person, excluding transport.</p>
       </section>
       <section className="guide-section"><div className="section"><div className="section-heading"><div><p className="eyebrow">Travel guides</p><h2>Where will you go next?</h2></div></div><div className="guide-grid">{guides.map(([name,img,path])=><a key={name} href={"https://en.wikivoyage.org/wiki/"+path} target="_blank" rel="noreferrer" aria-label={name+" travel guide (opens in a new tab)"}><figure><img src={asset(img)} alt="" loading="lazy"/></figure></a>)}</div></div></section>
