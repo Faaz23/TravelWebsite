@@ -39,7 +39,7 @@ test("responsive layout contains no horizontal overflow",async({page})=>{
 test("landmark map selects a destination and opens the existing planner",async({page})=>{
   await page.goto("/");
   const section=page.locator(".heritage-places");
-  await expect(section.getByRole("heading",{name:"Places to remember."})).toBeVisible();
+  await expect(section.getByRole("heading",{name:"Places",exact:true})).toBeVisible();
   await section.getByRole("button",{name:"Show Sydney on map"}).click();
   await expect(section.getByRole("button",{name:"Show Sydney on map"})).toHaveAttribute("aria-pressed","true");
   await expect(section.locator(".place-preview h3")).toHaveText("Sydney");
@@ -68,4 +68,33 @@ test("worldwide city results support itinerary calculation and saved trips",asyn
   await page.reload();
   await page.locator("#trips").getByRole("button",{name:"View",exact:true}).click();
   await expect(page.getByLabel("To",{exact:true})).toHaveValue("geo-3067696");
+});
+
+test("homepage reveals the map and destination section on scroll",async({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const heading=page.locator("#discover .section-heading");
+  await expect(heading).toHaveAttribute("data-motion","waiting");
+  await page.locator(".heritage-map").scrollIntoViewIfNeeded();
+  await expect(page.locator(".heritage-map")).toHaveAttribute("data-motion","revealed");
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toHaveAttribute("data-motion","revealed");
+  await expect(heading).toHaveCSS("opacity","1");
+});
+test("homepage respects reduced motion and keeps sections visible",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator("#discover .section-heading")).not.toHaveAttribute("data-motion","waiting");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior","auto");
+  await expect(page.locator(".hero-copy")).toHaveCSS("animation-name","none");
+});
+test("desktop mouse wheel eases toward its scroll destination",async({page},testInfo)=>{
+  test.skip(testInfo.project.name==="mobile","Touch scrolling remains native.");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  await page.mouse.move(20,250);
+  await page.mouse.wheel(0,500);
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(300);
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThanOrEqual(495);
+  await expect.poll(()=>page.locator(".hero").evaluate(el=>parseFloat(el.style.getPropertyValue("--hero-shift")))).toBeGreaterThan(0);
 });

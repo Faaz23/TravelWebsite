@@ -30,7 +30,7 @@ External links start a **new provider search**, not a reservation of a particula
 - Filter by stops or hotel class, sort and compare up to three offers.
 - Review a server-calculated total, complete a simulated checkout or optional Stripe sandbox checkout, and receive a booking reference.
 - View and filter persistent reservation history, cancel simulated bookings and view confirmation details.
-- Explore the original destination catalogue using an interactive illustrated world map and landmark photography. Select a destination to open the existing trip planner or filter the catalogue. Save favourites, plan itineraries and calculate budgets.
+- Explore the original destination catalogue using an interactive illustrated world map and landmark photography. Select a destination to open the existing trip planner or filter the catalogue. Homepage motion uses IntersectionObserver, a subtle hero parallax and eased desktop mouse-wheel scrolling; native touch, keyboard and reduced-motion behavior are preserved. Save favourites, plan itineraries and calculate budgets.
 - Search worldwide cities via Open-Meteo geocoding (GeoNames data, subject to availability and attribution); generic itineraries use fixed illustrative allowances, not local pricing.
 
 **Demo inventory only:** flights, hotels, schedules and prices are fictional, and no real tickets or hotel reservations are issued. No real payment keys, passenger documents, card data or sensitive information are required. No authentication account is required for the portfolio demo: a private HTTP-only guest-session cookie scopes reservations on the server.

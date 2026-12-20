@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 
 test("flight search, comparison, booking, history and cancellation",async({page})=>{
   await page.goto("/");
-  await page.getByRole("link",{name:"Flights & hotels",exact:true}).click();
+  await page.getByRole("link",{name:"Demo booking",exact:true}).click();
   await page.getByRole("button",{name:"Search flights",exact:true}).click();
   await expect(page.locator(".offer-card")).toHaveCount(4);
   await page.getByLabel("Compare",{exact:true}).first().check();

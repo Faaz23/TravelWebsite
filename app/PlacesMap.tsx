@@ -16,9 +16,9 @@ export default function PlacesMap({onExplore,onPlan}:{onExplore:(name:string)=>v
   return <section className="heritage-places" aria-labelledby="places-title">
     <div className="places-inner">
       <div className="places-heading">
-        <p className="eyebrow">Six remarkable destinations</p>
-        <h2 id="places-title">Places to remember.</h2>
-        <p>Pick a landmark on the map and start your next adventure.</p>
+        
+        <h2 id="places-title">Places</h2>
+        <p>Select a place on the map to explore.</p>
       </div>
       <div className="places-layout">
         <div className="places-map-column">
@@ -42,7 +42,7 @@ export default function PlacesMap({onExplore,onPlan}:{onExplore:(name:string)=>v
         <article className="place-preview" aria-live="polite">
           <div className="place-preview-image" key={place.id}><img src={asset(place.image)} alt={place.name} loading="lazy"/></div>
           <div className="place-preview-copy">
-            <p className="eyebrow">{place.country} · {place.region}</p>
+            <p className="preview-location">{place.country} · {place.region}</p>
             <h3>{place.name}</h3>
             <p>{place.description}</p>
             <button type="button" className="place-primary" onClick={()=>onPlan(place)}>Plan a trip to {place.name} →</button>
