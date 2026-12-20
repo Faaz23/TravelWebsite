@@ -18,6 +18,7 @@ test("plan a trip, save a demo booking and persist it after reload",async({page}
   await expect(page.getByText("No trips yet.")).toBeVisible();
 });
 test("filter catalogue, favorite destination, and restore favorite after reload",async({page})=>{
+  await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({json:{results:[]}}));
   await page.goto("/");
   await page.getByRole("button",{name:"Europe",exact:true}).click();
   await expect(page.locator(".destination-card")).toHaveCount(1);
@@ -25,7 +26,7 @@ test("filter catalogue, favorite destination, and restore favorite after reload"
   await page.reload();
   await page.getByRole("button",{name:"♥ Saved"}).click();
   await expect(page.locator(".destination-card")).toHaveCount(1);
-  await expect(page.getByRole("heading",{name:"Paris",exact:true})).toBeVisible();
+  await expect(page.locator("#discover").getByRole("heading",{name:"Paris",exact:true})).toBeVisible();
   await page.getByLabel("Search destinations").fill("no matches");
   await expect(page.getByText("No destinations match.")).toBeVisible();
 });
@@ -33,4 +34,38 @@ test("responsive layout contains no horizontal overflow",async({page})=>{
   await page.goto("/");
   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client+1);
+});
+
+test("landmark map selects a destination and opens the existing planner",async({page})=>{
+  await page.goto("/");
+  const section=page.locator(".heritage-places");
+  await expect(section.getByRole("heading",{name:"Places to remember."})).toBeVisible();
+  await section.getByRole("button",{name:"Show Sydney on map"}).click();
+  await expect(section.getByRole("button",{name:"Show Sydney on map"})).toHaveAttribute("aria-pressed","true");
+  await expect(section.locator(".place-preview h3")).toHaveText("Sydney");
+  await section.getByRole("button",{name:"Plan a trip to Sydney"}).click();
+  await expect(page.getByLabel("To",{exact:true})).toHaveValue("sydney");
+  await section.getByRole("button",{name:"Paris",exact:true}).click();
+  await section.getByRole("button",{name:"Explore destination",exact:true}).click();
+  await expect(page.getByLabel("Search destinations")).toHaveValue("Paris");
+  await expect(page.locator("#discover .destination-card")).toHaveCount(1);
+});
+
+test("worldwide city results support itinerary calculation and saved trips",async({page})=>{
+  await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({json:{results:[{id:3067696,name:"Prague",country:"Czechia",latitude:50.08,longitude:14.43,feature_code:"PPLC"}]}}));
+  await page.goto("/");
+  await page.getByLabel("Search destinations").fill("Prague");
+  const card=page.locator("#discover .destination-card").filter({has:page.getByRole("heading",{name:"Prague",exact:true})});
+  await expect(card).toBeVisible();
+  await card.getByRole("button",{name:"Plan trip"}).click();
+  await expect(page.getByLabel("To",{exact:true})).toHaveValue("geo-3067696");
+  const departure=new Date();departure.setDate(departure.getDate()+5);
+  await page.getByLabel("Departure",{exact:true}).fill(departure.toISOString().slice(0,10));
+  await page.getByRole("button",{name:"Check itinerary & budget"}).click();
+  await expect(page.locator("#estimate h2")).toContainText("Prague");
+  await expect(page.locator(".total strong")).toHaveText(/750/);
+  await page.getByRole("button",{name:"Save itinerary"}).click();
+  await page.reload();
+  await page.locator("#trips").getByRole("button",{name:"View",exact:true}).click();
+  await expect(page.getByLabel("To",{exact:true})).toHaveValue("geo-3067696");
 });
