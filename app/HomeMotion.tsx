@@ -22,6 +22,16 @@ export default function HomeMotion(){
     const main=document.querySelector("main.travel-home");
     if(!main)return;
     const hero=main.querySelector<HTMLElement>(".hero");
+    const header=document.querySelector<HTMLElement>(".home-header");
+    // Match the opening section to the real sticky-header height, even when the nav wraps.
+    const root=document.documentElement;
+    const measureHeader=()=>{
+      if(header)root.style.setProperty("--home-header-height",header.getBoundingClientRect().height+"px");
+    };
+    measureHeader();
+    const headerObserver=typeof ResizeObserver!=="undefined"&&header?new ResizeObserver(measureHeader):undefined;
+    if(header)headerObserver?.observe(header);
+    window.addEventListener("resize",measureHeader,{passive:true});
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer=window.matchMedia("(hover: hover) and (pointer: fine)");
     const observed=new WeakSet<Element>();
@@ -121,6 +131,9 @@ export default function HomeMotion(){
       main.removeEventListener("focusin",revealOnFocus as EventListener);
       main.querySelectorAll<HTMLElement>("[data-motion]").forEach(el=>delete el.dataset.motion);
       hero?.style.removeProperty("--hero-shift");
+      headerObserver?.disconnect();
+      window.removeEventListener("resize",measureHeader);
+      root.style.removeProperty("--home-header-height");
     };
   },[]);
   return null;

@@ -81,7 +81,7 @@ export default function Home() {
     setNotice(status==="demo-booked"?"Demo booking saved. No reservation or payment was made.":"Itinerary saved to My trips.");
   }
   return <>
-    <header className="site-header"><div className="nav-wrap">
+    <header className="site-header home-header"><div className="nav-wrap">
       <a href="#" className="brand"><img src={asset("logo.png")} alt="" width="45" height="45"/><span>Travelite</span></a>
       <nav aria-label="Main navigation"><a href="#discover">Explore</a><a href="#plan">Itinerary</a><Link href="/booking">Demo booking</Link><Link href="/bookings">Bookings</Link><a href="#trips">My trips <span className="count">{saved.length}</span></a><Link className="home-travel-link" href="/travel">Flights &amp; hotels</Link></nav>
     </div></header>

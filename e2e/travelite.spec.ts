@@ -98,3 +98,18 @@ test("desktop mouse wheel eases toward its scroll destination",async({page},test
   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThanOrEqual(495);
   await expect.poll(()=>page.locator(".hero").evaluate(el=>parseFloat(el.style.getPropertyValue("--hero-shift")))).toBeGreaterThan(0);
 });
+
+test("opening viewport shows only the hero with a translucent planner",async({page})=>{
+  await page.goto("/");
+  await expect.poll(()=>page.locator(".heritage-places").evaluate(el=>el.getBoundingClientRect().top-window.innerHeight)).toBeGreaterThanOrEqual(-1);
+  await expect(page.locator(".planner")).toHaveCSS("background-color","rgba(255, 255, 255, 0.73)");
+  await expect(page.locator(".planner")).toBeVisible();
+});
+test("desktop navigation has animated hover styling",async({page},testInfo)=>{
+  test.skip(testInfo.project.name==="mobile","Hover is a desktop interaction.");
+  await page.goto("/");
+  const link=page.getByRole("link",{name:"Explore",exact:true});
+  await link.hover();
+  await expect(link).toHaveCSS("background-color","rgb(230, 242, 245)");
+  await expect.poll(()=>link.evaluate(el=>getComputedStyle(el,"::after").opacity)).toBe("1");
+});

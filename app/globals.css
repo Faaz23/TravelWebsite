@@ -359,3 +359,28 @@ footer{background:#232e33;color:#fff}
  .travel-home [data-motion="waiting"]{opacity:1;translate:none}
  .travel-home [data-motion]{transition:none!important}
 }
+
+/* Opening screen: a single viewport, glass planner and responsive navigation. */
+html:has(.home-header){scroll-padding-top:var(--home-header-height,70px)}
+.travel-home .hero{min-height:calc(100svh - var(--home-header-height,70px) + 1px)}
+.travel-home .hero-inner{padding-block:clamp(24px,4svh,48px)}
+.travel-home .planner{background:rgba(255,255,255,.73);border:1px solid rgba(255,255,255,.59);backdrop-filter:blur(10px) saturate(115%);-webkit-backdrop-filter:blur(10px) saturate(115%);box-shadow:0 12px 40px #0923312c}
+.travel-home .planner input,.travel-home .planner select{background:rgba(255,255,255,.92);border-color:#aabdc4}
+.travel-home .planner .small{color:#334a55}
+.home-header .nav-wrap nav{gap:clamp(3px,.75vw,12px);flex-wrap:wrap;justify-content:flex-end}
+.home-header nav>a{position:relative;display:inline-flex;align-items:center;gap:4px;padding:8px 10px;border-radius:4px;white-space:nowrap;transition:background-color .25s ease,color .25s ease,transform .25s cubic-bezier(.22,.72,.24,1)}
+.home-header nav>a::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:#176c88;transform:scaleX(0);transform-origin:center;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.72,.24,1),opacity .2s ease}
+.home-header nav>a:hover,.home-header nav>a:focus-visible{color:#10566f;background:#e6f2f5;text-decoration:none;transform:translateY(-2px)}
+.home-header nav>a:hover::after,.home-header nav>a:focus-visible::after{transform:scaleX(1);opacity:1}
+.home-header .home-travel-link{background:#176c88;color:#fff;padding-inline:14px}
+.home-header .home-travel-link::after{background:#c9e6ec;left:14px;right:14px}
+.home-header .home-travel-link:hover,.home-header .home-travel-link:focus-visible{background:#10566f;color:#fff}
+@media(max-width:850px){.home-header .nav-wrap{gap:10px}.home-header .nav-wrap nav{gap:3px}.home-header nav>a{padding:7px 8px}.home-header nav>a::after{left:8px;right:8px}}
+@media(max-width:620px){
+ .home-header .nav-wrap nav{justify-content:flex-start;gap:2px 4px}
+ .home-header nav>a{padding:5px 7px;font-size:12px}
+ .home-header nav>a::after{left:7px;right:7px;bottom:1px}
+ .home-header .home-travel-link{padding-inline:9px}
+ .travel-home .hero-inner{padding-block:30px}
+}
+@media(prefers-reduced-motion:reduce){.home-header nav>a,.home-header nav>a::after{transition:none!important}.home-header nav>a:hover,.home-header nav>a:focus-visible{transform:none}}
