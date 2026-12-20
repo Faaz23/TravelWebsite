@@ -384,3 +384,31 @@ html:has(.home-header){scroll-padding-top:var(--home-header-height,70px)}
  .travel-home .hero-inner{padding-block:30px}
 }
 @media(prefers-reduced-motion:reduce){.home-header nav>a,.home-header nav>a::after{transition:none!important}.home-header nav>a:hover,.home-header nav>a:focus-visible{transform:none}}
+/* Locale and account controls use the existing Travelite palette. */
+.language-switch{display:inline-flex;align-items:center;border:1px solid #d1dce0;border-radius:4px;overflow:hidden;flex-shrink:0;font-size:12px}
+.language-switch button{padding:5px 7px;font-weight:600;background:white;color:#52666e}
+.language-switch button[aria-pressed=true]{background:#176c88;color:white}
+.language-switch button:focus-visible{outline-offset:-3px}
+.account-link{font-weight:600;color:var(--blue)}
+.account-section{max-width:620px;margin-top:-38px;position:relative;padding-top:0;padding-bottom:70px}
+.account-panel{background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px #17394416;padding:28px;display:grid;gap:16px}
+.account-panel form{display:grid;gap:14px}
+.account-tabs{display:flex;gap:20px;border-bottom:1px solid var(--line)}
+.account-tabs button{padding:8px 0 11px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.account-tabs button[aria-pressed=true]{border-bottom-color:var(--blue);color:var(--blue)}
+.account-actions{display:flex;flex-wrap:wrap;gap:15px;align-items:center}
+@media(max-width:620px){.account-panel{padding:20px}.language-switch button{padding:4px 6px}}
+.api-reference{display:grid;gap:12px}
+.api-operation{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.api-operation summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:13px;align-items:center;padding:15px}
+.api-operation summary>span:last-child{flex:1;min-width:180px;color:var(--muted);font-size:14px}
+.api-method{font-size:12px;font-weight:700;min-width:54px;padding:4px 8px;text-align:center;border-radius:4px;background:#dcebf1;color:#176c88}
+.api-post{background:#e2f4e9;color:#216b46}.api-patch{background:#fff0d9;color:#8b5704}
+.api-operation-body{padding:18px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}
+.api-operation-body h3,.api-example h3{font-size:17px}
+.api-reference pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;background:#edf3f5;border-radius:5px;padding:14px;font-size:12px}
+.api-example{display:grid;gap:12px;margin-top:12px;background:white}
+.api-example button{justify-self:start}
+.booking-nav nav{flex-wrap:wrap;min-width:0;gap:clamp(7px,1vw,16px)}
+.home-header .nav-wrap nav{min-width:0}
+.footer-inner{flex-wrap:wrap}

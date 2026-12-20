@@ -1,4 +1,5 @@
 "use client";
+import {useLocale,LanguageSwitch} from "./Locale";
 import {useState} from "react";
 import {catalog} from "../lib/planner.mjs";
 import type {Destination} from "../lib/planner.mjs";
@@ -11,14 +12,15 @@ const pins=[
 ];
 const asset=(file:string)=>"/travelite/"+file;
 export default function PlacesMap({onExplore,onPlan}:{onExplore:(name:string)=>void;onPlan:(d:Destination)=>void}){
+  const {t}=useLocale();
   const [selected,setSelected]=useState("paris");
   const place=catalog.find(d=>d.id===selected)!;
   return <section className="heritage-places" aria-labelledby="places-title">
     <div className="places-inner">
       <div className="places-heading">
         
-        <h2 id="places-title">Places</h2>
-        <p>Select a place on the map to explore.</p>
+        <h2 id="places-title">{t("Places")}</h2>
+        <p>{t("Select a place on the map to explore.")}</p>
       </div>
       <div className="places-layout">
         <div className="places-map-column">
@@ -42,15 +44,15 @@ export default function PlacesMap({onExplore,onPlan}:{onExplore:(name:string)=>v
         <article className="place-preview" aria-live="polite">
           <div className="place-preview-image" key={place.id}><img src={asset(place.image)} alt={place.name} loading="lazy"/></div>
           <div className="place-preview-copy">
-            <p className="preview-location">{place.country} · {place.region}</p>
+            <p className="preview-location">{t(place.country)} · {t(place.region)}</p>
             <h3>{place.name}</h3>
-            <p>{place.description}</p>
-            <button type="button" className="place-primary" onClick={()=>onPlan(place)}>Plan a trip to {place.name} →</button>
-            <button type="button" className="place-secondary" onClick={()=>onExplore(place.name)}>Explore destination</button>
+            <p>{t(place.description)}</p>
+            <button type="button" className="place-primary" onClick={()=>onPlan(place)}>{t("Plan a trip to")} {place.name} →</button>
+            <button type="button" className="place-secondary" onClick={()=>onExplore(place.name)}>{t("Explore destination")}</button>
           </div>
         </article>
       </div>
-      <a className="places-next" href="#discover">Discover more destinations <span aria-hidden="true">↓</span></a>
+      <a className="places-next" href="#discover">{t("Discover more destinations")} <span aria-hidden="true">↓</span></a>
     </div>
   </section>;
 }

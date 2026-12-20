@@ -33,7 +33,13 @@ External links start a **new provider search**, not a reservation of a particula
 - Explore the original destination catalogue using an interactive illustrated world map and landmark photography. Select a destination to open the existing trip planner or filter the catalogue. Homepage motion uses IntersectionObserver, a subtle hero parallax and eased desktop mouse-wheel scrolling; native touch, keyboard and reduced-motion behavior are preserved. Save favourites, plan itineraries and calculate budgets.
 - Search worldwide cities via Open-Meteo geocoding (GeoNames data, subject to availability and attribution); generic itineraries use fixed illustrative allowances, not local pricing.
 
-**Demo inventory only:** flights, hotels, schedules and prices are fictional, and no real tickets or hotel reservations are issued. No real payment keys, passenger documents, card data or sensitive information are required. No authentication account is required for the portfolio demo: a private HTTP-only guest-session cookie scopes reservations on the server.
+**Demo inventory only:** flights, hotels, schedules and prices are fictional, and no real tickets or hotel reservations are issued. No real payment keys, passenger documents, card data or sensitive information are required. No account is required for the portfolio demo. A private HTTP-only guest-session cookie scopes guest reservations; optional username/password accounts allow signed-in reservations to be retrieved from another browser.
+
+### Accounts, language and API reference
+
+- Register or sign in at `/account` using a fictional username, display name and password. Bookings made while signed in belong to that account and persist across browsers. Guest reservations are kept separate; they are not silently migrated.
+- Switch between English and German using the navigation toggle. The preference persists in browser storage. Core interface labels are translated; provider content, some dynamic descriptions and API errors remain in English.
+- Explore the interactive API reference at `/docs`, including a working itinerary quote example, and download the [OpenAPI 3.1 specification](public/openapi.json).
 
 ## Quick start (Windows / macOS / Linux)
 
@@ -64,6 +70,9 @@ Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` i
 | Web | Next.js App Router, React, TypeScript, Tailwind CSS |
 | Travel search | Next.js route handler, Duffel flights/stays adapters, external provider handoff |
 | Booking API | Next.js route handlers, shared validation, server-side offer calculation |
+| Account access | Server-side account sessions, scrypt password hashes, HTTP-only cookies, SQLite/PostgreSQL |
+| Internationalization | English/German dictionaries, persisted locale |
+| API documentation | OpenAPI 3.1, interactive reference |
 | Default booking persistence | Node built-in SQLite (file-backed, no installation) |
 | Optional full-stack mode | PostgreSQL, Spring Boot REST, Spring JDBC for destination rates |
 | Payments | Simulated payments (default), optional Stripe Checkout sandbox with verified session and signed webhook support |
@@ -76,6 +85,8 @@ flowchart LR
   Next --> Travel[Travel search API]
   Travel --> Duffel[Optional Duffel provider]
   Browser --> External[External travel providers]
+  Next --> Account[Account and session API]
+  Account --> DB
   Next --> Search[Demo search and booking API]
   Search --> DB[(SQLite or PostgreSQL)]
   Search --> Stripe[Optional Stripe test Checkout]
@@ -86,7 +97,7 @@ flowchart LR
   Spring --> PG[(PostgreSQL rates)]
 ```
 
-Booking history is persisted on the server; favourite destinations and itinerary drafts remain in browser storage. Clearing the guest-session cookie creates a new private session. This is a guest-demo architecture, not a production customer-account service.
+Booking history is persisted on the server; favourite destinations and itinerary drafts remain in browser storage. Clearing the guest-session cookie creates a new private session. Account sessions expire after seven days and are revoked on sign-out. Account reservations are isolated from guest reservations. The account feature is for fictional portfolio data, not a production identity service.
 
 ### API endpoints
 
@@ -95,11 +106,14 @@ Booking history is persisted on the server; favourite destinations and itinerary
 | GET | /api/travel-search | Report configured search mode |
 | POST | /api/travel-search | Validate and search provider offers or generate external search links |
 | POST | /api/search | Validate and search demo flights/hotels |
-| GET | /api/bookings | List only the current guest's bookings; report sandbox availability |
+| GET | /api/bookings | List only the current guest or account's bookings; report sandbox availability |
 | POST | /api/bookings | Server-price and create booking (idempotent by session/request ID) |
 | PATCH | /api/bookings | Cancel simulated reservations or verify/resume Stripe checkout |
 | POST | /api/stripe/webhook | Verify signed Stripe test events |
 | POST | /api/quote | Itinerary budget estimate |
+| GET | /api/account | Current signed-in account |
+| POST | /api/account | Register, log in or log out |
+| PATCH | /api/account | Edit signed-in display name |
 
 Server responses do not trust browser prices or booking status. Booking ownership is checked on every reservation action with a hashed opaque session identifier. The SQL layer uses parameter binding and unique constraints. Stripe confirmation requires a bound test session, matching amount/currency and paid status. The checkout return page also verifies the provider session.
 
@@ -143,6 +157,12 @@ The application rejects live keys. Restart and select **Stripe test checkout**; 
 
 For signed event delivery, configure Stripe CLI or the dashboard for the `checkout.session.completed` event routed to `/api/stripe/webhook`, with the signing secret in `STRIPE_WEBHOOK_SECRET`. The app does not issue real refunds or reservations. Cancellation is implemented only for simulated payments. See [Stripe's test cards](https://docs.stripe.com/testing) and [checkout fulfillment](https://docs.stripe.com/checkout/fulfillment).
 
+### Deployment (optional)
+
+A hosted portfolio demo can run without Duffel or Stripe credentials. Use the existing Dockerfile on a container-capable host, or configure a Node.js host with `npm ci && npm run build` and start command `npm run serve`. The latter runs the production server rather than the development server.
+
+Set `TRAVELITE_PUBLIC_URL` to the final HTTPS origin, `DUFFEL_ENABLE_LIVE_SEARCH=false`, and `DATABASE_URL` to a persistent PostgreSQL database supplied by the host. Alternatively, persist the SQLite file via a writable volume; use a single instance in that mode. Keep all credentials in the hosting provider's secret configuration. Set the database access controls, backups and resource limits before opening the demo to the public. Do not collect real traveler details. The application does not currently have a verified public deployment URL.
+
 ### Verification
 
 ```bash
@@ -155,10 +175,10 @@ npm run test:e2e
 mvn -f backend/pom.xml verify
 ```
 
-Tests cover price calculation, invalid dates and guests, request replay and ownership, data persistence, rejecting forged Stripe confirmations, destination filtering, interactive map selection, worldwide city planning (mocked geocoding), responsive layout, simulated flight/hotel checkout and cancellation, provider-mode gating, mocked travel API responses, search validation and external travel search links. The CI workflow additionally tests the booking contract against a PostgreSQL service.
+Tests cover price calculation, invalid dates and guests, request replay and ownership, data persistence, rejecting forged Stripe confirmations, destination filtering, interactive map selection, worldwide city planning (mocked geocoding), responsive layout, simulated flight/hotel checkout and cancellation, provider-mode gating, mocked travel API responses, search validation and external travel search links. The CI workflow additionally tests the booking and account contracts against a PostgreSQL service. Account tests cover password verification, revocation, guest/account isolation and cross-browser reservation access. Browser tests also cover locale persistence and the interactive API example.
 
 ## Security / limitations
 
 The legacy client-side flight API request is disabled on this branch. Any previously exposed credential should be revoked/rotated at the provider; removing it from current source does not remove it from Git history or the original branch. The original main branch is preserved. The legacy static HTML is retained for reference.
 
-This is a portfolio application, not a production travel agency. The default mode links to external travel search; the optional Duffel adapter retrieves provider inventory only with an authorized configuration. Live provider responses have not been verified without valid live credentials. The separate demo booking engine deliberately generates clearly labelled sample data. Travelite does not issue real tickets, create real hotel reservations or process live payments. Before public service use, add authentication, retention controls, distributed abuse/rate limiting, provider agreements, billing protections and operational monitoring.
+This is a portfolio application, not a production travel agency. The default mode links to external travel search; the optional Duffel adapter retrieves provider inventory only with an authorized configuration. Live provider responses have not been verified without valid live credentials. The separate demo booking engine deliberately generates clearly labelled sample data. Travelite does not issue real tickets, create real hotel reservations or process live payments. The demo account implementation uses salted scrypt hashes, server-side hashed session tokens and origin checks. It has no password recovery, email verification or account deletion, and its in-process rate limits are not distributed. Before production customer use, add a complete identity lifecycle, retention controls, distributed abuse/rate limiting, provider agreements, billing protections and operational monitoring. Use fictional test data only.

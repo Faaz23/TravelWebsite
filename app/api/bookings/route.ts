@@ -5,13 +5,11 @@ import {body,failure,respond,session} from "../../../lib/booking-http";
 import {stripeEnabled,startCheckout,verifyCheckout} from "../../../lib/stripe-test";
 export const runtime="nodejs";
 export async function GET(request:NextRequest){
-  const guest=session(request);
-  try{return respond({bookings:await listBookings(guest.owner),stripeEnabled:stripeEnabled()},request,guest);}
+  try{const guest=await session(request);return respond({bookings:await listBookings(guest.owner),stripeEnabled:stripeEnabled()},request,guest);}
   catch(e){return failure(e);}
 }
 export async function POST(request:NextRequest){
-  const guest=session(request);
-  try{
+  try{const guest=await session(request);
     const input=await body(request),resolved=resolveOffer(input);
     if(resolved.paymentMethod==="stripe"&&!stripeEnabled())throw new BookingError("Stripe test mode is not configured.",503);
     const row=await createBooking(guest.owner,resolved);
@@ -20,8 +18,7 @@ export async function POST(request:NextRequest){
   }catch(e){return failure(e);}
 }
 export async function PATCH(request:NextRequest){
-  const guest=session(request);
-  try{
+  try{const guest=await session(request);
     const input=await body(request);
     if(typeof input?.id!=="string"||input.id.length>60)throw new BookingError("A booking ID is required.");
     if(input.action==="cancel")return respond({booking:await cancelDemo(guest.owner,input.id)},request,guest);

@@ -51,6 +51,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/booking.test.mjs
+      - run: node --test --test-concurrency=1 tests/booking.test.mjs tests/accounts.test.mjs
         env:
           TEST_DATABASE_URL: postgresql://travelite_ci:local_ci_only@127.0.0.1:5432/travelite_ci

@@ -1,0 +1,9 @@
+export type Account={username:string;displayName:string};
+export type AccountSession={id:string;owner:string;account:Account};
+export function normalizeUsername(value:unknown):string;
+export function accountOwner(id:string):string;
+export function registerAccount(input:unknown):Promise<{token:string;account:Account}>;
+export function loginAccount(input:unknown):Promise<{token:string;account:Account}>;
+export function readAccountSession(token:unknown):Promise<AccountSession|null>;
+export function revokeAccountSession(token:unknown):Promise<void>;
+export function editAccount(session:AccountSession|null,displayName:unknown):Promise<Account>;
