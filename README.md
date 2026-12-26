@@ -2,7 +2,7 @@
 
 A full-stack travel application based on the original Travelite website, retaining its logo and travel photography. Search real travel providers, optionally retrieve flight and accommodation offers through a server-side Duffel integration, explore destinations, build itineraries and manage separate demo reservations.
 
-**Current implementation:** [main](https://github.com/Faaz23/Travelite)
+**Latest implementation:** [react-development](https://github.com/Faaz23/TravelWebsite/tree/react-development) · **Original website:** [main](https://github.com/Faaz23/TravelWebsite/tree/main)
 
 ## Screenshots
 
@@ -47,13 +47,13 @@ Install Git and Node.js **22.13+** (Node.js 24 LTS recommended). The default dem
 
 ```powershell
 cd $HOME
-git clone -b main https://github.com/Faaz23/Travelite.git Travelite-Dev
+git clone -b react-development https://github.com/Faaz23/TravelWebsite.git Travelite-Dev
 cd Travelite-Dev
 npm.cmd ci
 npm.cmd run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` instead of `npm.cmd` and `cd ~`. For future updates from the same directory: `git pull --ff-only origin main`, then `npm ci`, then `npm run start`.
+Open [http://localhost:3000](http://localhost:3000). On macOS/Linux, use `npm` instead of `npm.cmd` and `cd ~`. For future updates from the same directory: `git pull --ff-only origin react-development`, then `npm ci`, then `npm run start`.
 
 ### Demo walkthrough
 
